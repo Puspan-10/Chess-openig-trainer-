@@ -1,28 +1,33 @@
 # Chess Opening Trainer
 
-A lightweight browser-based chess opening replayer built with pure HTML, CSS, and JavaScript.
+A lightweight, pure HTML, CSS, and JavaScript web app for studying and practicing 10-move main lines across 10 major chess openings.
 
 ## Features
-- Interactive 8x8 board rendered with Unicode piece glyphs (`\u2654`–`\u265F`) and fan notation in move labels
-- Step-by-step navigation (`<-Back`, `Next->`, `Reset`) and opening selector (`#openingSelect`)
-- Castling support (`kingside` and `black-kingside`) inside the step replayer
 
-## Included Openings (10-Move Main Lines)
-- Ruy Lopez
-- Italian Game
-- Sicilian Defense
-- Scandinavian Defense
-- French Defense
-- Caro-Kann Defense
-- Queen's Gambit
-- King's Indian Defense
-- Nimzo-Indian Defense
-- English Opening
+- **10 Opening Repertoires:**
+  - Ruy Lopez
+  - Italian Game
+  - Sicilian Defense
+  - Scandinavian Defense
+  - French Defense
+  - Caro-Kann Defense
+  - Queen's Gambit
+  - King's Indian Defense
+  - Nimzo-Indian Defense
+  - English Opening
+- **Step-by-Step Navigation:** Move forward (`Next->`), backward (`<-Back`), reset to the starting position (`Reset`), or switch openings from the dropdown.
+- **Castling Support:** Handles kingside and queenside castling for both White and Black when rendering board states and practice targets.
+- **Practice Mode:** Toggle `Practice Mode: ON/OFF` to test recall on the board:
+  - Select the expected piece to highlight it and display target hint dots.
+  - Click the expected destination square to advance the move.
+  - Wrong clicks flash the square red (`.wrong`) and display a green SVG arrow (`#moveArrowLayer`) showing the intended move.
+- **Live Notation Status:** Displays the active opening, move SAN, and step progress below the board.
 
-## Run Locally
-1. Clone or download the repository (`index.html`, `style.css`, `script.js`).
-2. Open `index.html` in a browser (Chrome or Edge).
+## Project Structure
 
-## Notes & Next Steps
-- Double-check capture and castling coordinates across all 10 lines when stepping through in the browser.
-- Optional: enable GitHub Pages on `main` to host a live preview.
+```text
+chess opening trainer/
+├── index.html   # Layout, controls, 8x8 board wrapper, and SVG arrow overlay
+├── style.css    # Grid board styling, piece symbols, hints, error flash, and arrow styles
+├── script.js    # Opening move data, board state renderer, navigation, and practice logic
+└── README.md    # Project documentation
