@@ -22,16 +22,27 @@
                 <option value="nimzoindian">Nimzo-Indian Defense</option>
                 <option value="english">English Opening</option>
             </select>
-
-            <button id="prevBtn"><-Back</button>
-            <button id="nextBtn">Next-></button>
-            <button id="resetBtn">Reset</button>
+            <button id="practiceToggleBtn" type="button" aria-pressed="false">Practice Mode: OFF</button>
+            <button id="prevBtn" type="button">&lt;-Back</button>
+            <button id="nextBtn" type="button">Next-&gt;</button>
+            <button id="resetBtn" type="button">Reset</button>
         </div>
-        <div id="board" class="board"></div>
+
+        <div class="board-wrap">
+            <div id="board" class="board"></div>
+            <svg id="moveArrowLayer" class="arrow-layer" viewBox="0 0 800 800" aria-hidden="true">
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+                        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2e7d32"></path>
+                    </marker>
+                </defs>
+                <line id="moveArrowLine" x1="0" y1="0" x2="0" y2="0" stroke="#2e7d32" stroke-width="10" stroke-linecap="round" marker-end="url(#arrowhead)"></line>
+            </svg>
+        </div>
+
         <p id="status" class="status">Select an opening and step through the moves</p>
-    
     </div>
+
     <script src="script.js"></script>
-    
 </body>
 </html>
