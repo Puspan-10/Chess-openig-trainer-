@@ -285,6 +285,112 @@ function getSquareCoord(row, col) {
     const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
     return `${files[col]}${8 - row}`;
 }
+function coordToRowCol(coord) {
+    const fileIndex = coord.charCodeAt(0) - "a".charCodeAt(0);
+    const rankNum = Number(coord[1]);
+    return {
+        row: 8 - rankNum,
+        col: fileIndex
+    };
+}
+
+function isWhitePiece(piece) {
+    return piece && piece === piece.toUpperCase();
+}
+
+function isEnemyPiece(board, row, col, whiteTurn) {
+    const target = board[row][col];
+    if (!target) return false;
+    return isWhitePiece(target) !== whiteTurn;
+}
+
+function inBounds(row, col) {
+    return row >= 0 && row < 8 && col >= 0 && col < 8;
+}
+
+function getPseudoLegalMoves(board, row, col) {
+    const piece = board[row][col];
+    if (!piece) return [];
+
+    const white = isWhitePiece(piece);
+    const type = piece.toLowerCase();
+    const moves = [];
+
+    const addIfValid = (r, c) => {
+        if (!inBounds(r, c)) return false;
+        const target = board[r][c];
+        if (!target) {
+            moves.push(getSquareCoord(r, c));
+            return true; // keep sliding
+        }
+        if (isWhitePiece(target) !== white) {
+            moves.push(getSquareCoord(r, c));
+        }
+        return false; // stop sliding
+    };
+
+    const slide = (directions) => {
+        for (const [dr, dc] of directions) {
+            let r = row + dr;
+            let c = col + dc;
+            while (inBounds(r, c)) {
+                const canContinue = addIfValid(r, c);
+                if (!canContinue) break;
+                r += dr;
+                c += dc;
+            }
+        }
+    };
+
+    if (type === "p") {
+        const dir = white ? -1 : 1;
+        const startRow = white ? 6 : 1;
+
+        // Forward 1 square
+        if (inBounds(row + dir, col) && !board[row + dir][col]) {
+            moves.push(getSquareCoord(row + dir, col));
+            // Forward 2 squares from starting rank
+            if (row === startRow && !board[row + 2 * dir][col]) {
+                moves.push(getSquareCoord(row + 2 * dir, col));
+            }
+        }
+
+        // Diagonal captures
+        for (const dc of [-1, 1]) {
+            const r = row + dir;
+            const c = col + dc;
+            if (inBounds(r, c) && isEnemyPiece(board, r, c, white)) {
+                moves.push(getSquareCoord(r, c));
+            }
+        }
+    } else if (type === "n") {
+        const jumps = [
+            [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+            [1, -2], [1, 2], [2, -1], [2, 1]
+        ];
+        for (const [dr, dc] of jumps) {
+            addIfValid(row + dr, col + dc);
+        }
+    } else if (type === "b") {
+        slide([[-1, -1], [-1, 1], [1, -1], [1, 1]]);
+    } else if (type === "r") {
+        slide([[-1, 0], [1, 0], [0, -1], [0, 1]]);
+    } else if (type === "q") {
+        slide([
+            [-1, -1], [-1, 1], [1, -1], [1, 1],
+            [-1, 0], [1, 0], [0, -1], [0, 1]
+        ]);
+    } else if (type === "k") {
+        for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                addIfValid(row + dr, col + dc);
+            }
+        }
+    }
+
+    return moves;
+}
 
 function coordsToCoord(rc) {
     if (!Array.isArray(rc) || rc.length !== 2) return null;
@@ -400,8 +506,13 @@ function handlePracticeSquareClick(coord, expectedMove) {
             statusEl.textContent = `Practice: Select ${coords.from} for ${expectedMove.san}`;
             return;
         }
+        const board = getBoardAtStep(openingSelect.value, currentStep);
+        const { row, col } = coordToRowCol(coord);
         selectedSquare = coord;
-        hintSquares = [coords.to];
+        hintSquares = getPseudoLegalMoves(board, row, col);
+        if (!hintSquares.includes(coords.to)) {
+            hintSquares.push(coords.to);
+        }
         updateTrainer();
         return;
     }
