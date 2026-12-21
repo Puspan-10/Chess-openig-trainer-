@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Opening Trainer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <h1>Chess Opening Trainer</h1>
+        <div class="controls">
+            <select id="openingSelect">
+                <option value="ruylopez">Ruy Lopez</option>
+                <option value="italian">Italian Game</option>
+                <option value="sicilian">Sicilian Defense</option>
+                <option value="scandinavian">Scandinavian Defense</option>
+                <option value="french">French Defense</option>
+                <option value="carokann">Caro-Kann Defense</option>
+                <option value="queensgambit">Queen's Gambit</option>
+                <option value="kingsindian">King's Indian Defense</option>
+                <option value="nimzoindian">Nimzo-Indian Defense</option>
+                <option value="english">English Opening</option>
+            </select>
+
+            <button id="prevBtn"><-Back</button>
+            <button id="nextBtn">Next-></button>
+            <button id="resetBtn">Reset</button>
+        </div>
+        <div id="board" class="board"></div>
+        <p id="status" class="status">Select an opening and step through the moves</p>
+    
+    </div>
+    <script src="script.js"></script>
+    
+</body>
+</html>
