@@ -1,0 +1,15 @@
+{
+  "name": "Chess Opening Trainer",
+  "short_name": "ChessTrainer",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1e1e24",
+  "theme_color": "#1e1e24",
+  "icons": [
+    {
+      "src": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/265f.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    }
+  ]
+}
