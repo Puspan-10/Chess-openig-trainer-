@@ -58,12 +58,14 @@ button:hover {
     background-color: #fff;
 }
 
-#practiceToggleBtn.active {
+#practiceToggleBtn.active,
+.side-btn.active {
     background-color: #2e7d32;
     color: #ffffff;
 }
 
-#practiceToggleBtn.active:hover {
+#practiceToggleBtn.active:hover,
+.side-btn.active:hover {
     background-color: #388e3c;
 }
 

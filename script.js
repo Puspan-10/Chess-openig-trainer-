@@ -5,6 +5,8 @@ const nextBtn = document.getElementById("nextBtn");
 const resetBtn = document.getElementById("resetBtn");
 const statusEl = document.getElementById("status");
 const practiceToggleBtn = document.getElementById("practiceToggleBtn");
+const playWhiteBtn = document.getElementById("playWhiteBtn");
+const playBlackBtn = document.getElementById("playBlackBtn");
 
 const initialBoard = [
     ["r", "n", "b", "q", "k", "b", "n", "r"],
@@ -24,6 +26,8 @@ const pieceSymbols = {
 
 let currentStep = 0;
 let isPracticeMode = false;
+let playerSide = "white";
+let autoMoveTimer = null;
 let selectedSquare = null;
 let hintSquares = [];
 let wrongAttempts = 0;
@@ -281,10 +285,20 @@ const openings = {
     }
 };
 
+function isWhiteTurn(step) {
+    return step % 2 === 0;
+}
+
+function isPlayerTurn(step) {
+    return (isWhiteTurn(step) && playerSide === "white") ||
+           (!isWhiteTurn(step) && playerSide === "black");
+}
+
 function getSquareCoord(row, col) {
     const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
     return `${files[col]}${8 - row}`;
 }
+
 function coordToRowCol(coord) {
     const fileIndex = coord.charCodeAt(0) - "a".charCodeAt(0);
     const rankNum = Number(coord[1]);
@@ -321,12 +335,12 @@ function getPseudoLegalMoves(board, row, col) {
         const target = board[r][c];
         if (!target) {
             moves.push(getSquareCoord(r, c));
-            return true; // keep sliding
+            return true;
         }
         if (isWhitePiece(target) !== white) {
             moves.push(getSquareCoord(r, c));
         }
-        return false; // stop sliding
+        return false;
     };
 
     const slide = (directions) => {
@@ -346,16 +360,13 @@ function getPseudoLegalMoves(board, row, col) {
         const dir = white ? -1 : 1;
         const startRow = white ? 6 : 1;
 
-        // Forward 1 square
         if (inBounds(row + dir, col) && !board[row + dir][col]) {
             moves.push(getSquareCoord(row + dir, col));
-            // Forward 2 squares from starting rank
             if (row === startRow && !board[row + 2 * dir][col]) {
                 moves.push(getSquareCoord(row + 2 * dir, col));
             }
         }
 
-        // Diagonal captures
         for (const dc of [-1, 1]) {
             const r = row + dir;
             const c = col + dc;
@@ -418,9 +429,11 @@ function squareToCenter(coord) {
     const fileIndex = coord.charCodeAt(0) - "a".charCodeAt(0);
     const rankNum = Number(coord[1]);
     const rowIndex = 8 - rankNum;
+    const drawFile = playerSide === "black" ? 7 - fileIndex : fileIndex;
+    const drawRow = playerSide === "black" ? 7 - rowIndex : rowIndex;
     return {
-        x: fileIndex * 100 + 50,
-        y: rowIndex * 100 + 50
+        x: drawFile * 100 + 50,
+        y: drawRow * 100 + 50
     };
 }
 
@@ -491,7 +504,7 @@ function getBoardAtStep(openingKey, step) {
 }
 
 function handlePracticeSquareClick(coord, expectedMove) {
-    if (!isPracticeMode || !expectedMove) return;
+    if (!isPracticeMode || !expectedMove || !isPlayerTurn(currentStep)) return;
 
     const coords = getExpectedMoveCoords(expectedMove);
     if (!coords || !coords.from || !coords.to) return;
@@ -539,11 +552,33 @@ function handlePracticeSquareClick(coord, expectedMove) {
     }
 }
 
+function maybeAutoPlayComputerMove() {
+    clearTimeout(autoMoveTimer);
+    if (!isPracticeMode) return;
+
+    const key = openingSelect.value;
+    const opening = openings[key];
+    const maxSteps = opening.moves.length;
+    if (currentStep >= maxSteps) return;
+
+    if (!isPlayerTurn(currentStep)) {
+        autoMoveTimer = setTimeout(() => {
+            if (!isPracticeMode || isPlayerTurn(currentStep)) return;
+            currentStep = Math.min(currentStep + 1, maxSteps);
+            resetPracticeState();
+            updateTrainer();
+        }, 450);
+    }
+}
+
 function renderBoard(board) {
     boardEl.innerHTML = "";
 
-    for (let row = 0; row < 8; row++) {
-        for (let col = 0; col < 8; col++) {
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            const row = playerSide === "black" ? 7 - r : r;
+            const col = playerSide === "black" ? 7 - c : c;
+
             const square = document.createElement("div");
             const isLight = (row + col) % 2 === 0;
             const coord = getSquareCoord(row, col);
@@ -580,19 +615,42 @@ function updateTrainer() {
 
     if (isPracticeMode && currentStep < maxSteps) {
         const nextMoveObj = opening.moves[currentStep];
-        statusEl.textContent = `Practice Mode (${opening.name}): Play ${nextMoveObj.san} (${currentStep}/${maxSteps})`;
+        if (isPlayerTurn(currentStep)) {
+            statusEl.textContent = `Practice (${opening.name} - Your turn as ${playerSide}): Play ${nextMoveObj.san} (${currentStep}/${maxSteps})`;
+        } else {
+            statusEl.textContent = `Practice (${opening.name}): Computer playing ${nextMoveObj.san}... (${currentStep}/${maxSteps})`;
+        }
     } else if (currentStep === 0) {
         statusEl.textContent = `${opening.name}: Starting position (0/${maxSteps} moves)`;
     } else {
         statusEl.textContent = `${opening.name}: ${opening.moves[currentStep - 1].san} (${currentStep}/${maxSteps})`;
     }
+
+    maybeAutoPlayComputerMove();
 }
 
 function resetPracticeState() {
+    clearTimeout(autoMoveTimer);
     selectedSquare = null;
     hintSquares = [];
     wrongAttempts = 0;
     clearMoveArrow();
+}
+
+function setPlayerSide(side) {
+    playerSide = side;
+    if (playWhiteBtn) {
+        const isWhite = side === "white";
+        playWhiteBtn.classList.toggle("active", isWhite);
+        playWhiteBtn.setAttribute("aria-pressed", String(isWhite));
+    }
+    if (playBlackBtn) {
+        const isBlack = side === "black";
+        playBlackBtn.classList.toggle("active", isBlack);
+        playBlackBtn.setAttribute("aria-pressed", String(isBlack));
+    }
+    resetPracticeState();
+    updateTrainer();
 }
 
 nextBtn.addEventListener("click", () => {
@@ -630,6 +688,14 @@ if (practiceToggleBtn) {
 
         updateTrainer();
     });
+}
+
+if (playWhiteBtn) {
+    playWhiteBtn.addEventListener("click", () => setPlayerSide("white"));
+}
+
+if (playBlackBtn) {
+    playBlackBtn.addEventListener("click", () => setPlayerSide("black"));
 }
 
 updateTrainer();
